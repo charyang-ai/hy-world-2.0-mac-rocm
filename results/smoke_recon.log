@@ -1,0 +1,38 @@
+[Pipeline] Single-GPU mode
+[Init] Found local model at /opt/hy-world-7900/hy-world-2.0-mac-rocm/weights/HY-WorldMirror-2.0
+[WorldMirror] model_size: large, embed_dim: 1024, depth: 24, num_heads: 16, mlp_ratio: 4.0, gs_dim: 256, num_register_tokens: 4
+[INFO] Using normalized RoPE!
+  Loaded 1545/1593 keys from /opt/hy-world-7900/hy-world-2.0-mac-rocm/weights/HY-WorldMirror-2.0
+[Init] Model ready in 11.3s
+[Memory] allocated=2.35GB
+[Input] Loaded 2 images from: examples/worldrecon/realistic/Desk
+[Inference] 2 images, shape=torch.Size([1, 2, 3, 392, 518]), sp_size=1
+[Inference] Done in 4.05s
+[Mask] Filter: pts kept 383335/406112, gs kept 383251/406112
+[Save] Voxel prune: 383251 -> 334365 gaussians
+
+========================================================================
+  TIMING REPORT
+========================================================================
+  [Serial Stages]
+    Data loading                                0.000s
+    Inference preprocess                        0.030s
+    Model inference                             4.047s
+    Compute filter mask                         1.281s
+  [Save Stage | Parallel]
+    Save wall-clock                             1.871s
+      - Depth                                     0.016s
+      - Normal                                    0.044s
+      - Gaussians                                 0.697s
+      - Camera                                    0.000s
+      - Points                                    0.284s
+  [Total]
+    Case total                                  7.238s
+========================================================================
+
+
+============================================================
+[Pipeline] Results saved to: /opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/smoke_desk
+============================================================
+
+RECON_EXIT:0

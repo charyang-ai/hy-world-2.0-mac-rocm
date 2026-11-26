@@ -1,0 +1,14 @@
+{
+  "data_loading": 0.0005603628233075142,
+  "inference": 8.44396985322237,
+  "inference_preprocess": 0.34971144888550043,
+  "compute_mask": 8.60638347454369,
+  "save_depth": 0.22736127115786076,
+  "save_normal": 0.38494796585291624,
+  "save_gs_ply": 2.7432547695934772,
+  "save_camera": 0.001963244751095772,
+  "save_points": 4.328698376193643,
+  "compress_points": 4.245096114464104,
+  "save_total_wall": 7.566741366870701,
+  "case_total": 25.02626994252205
+}

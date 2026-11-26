@@ -1,0 +1,6 @@
+[Inference] Done in 8.44s
+    Case total                                 25.026s
+[Inference] Done in 10.26s
+    Case total                                 27.247s
+[Inference] Done in 11.19s
+    Case total                                 28.827s

@@ -1,3 +1,8 @@
+# MODIFIED FILE. Changed by Charles Yang in 2026 for discrete AMD GPUs: `gpus=` /
+# `--gpus` / $HYWORLD_PANO_GPUS spread the pipeline over several cards (text encoder
+# and VAE on cuda:0, the transformer cut at block boundaries over the others, a
+# second transformer copy for the CFG negative pass with 3+ cards), and VAE decode
+# tiling is off when split. See NOTICE.
 """
 HunyuanImage-3.0 Panorama Pipeline (Qwen-Image-Edit backend)
 
@@ -84,6 +89,70 @@ def circular_blend_edges(image: Image.Image, blend_width: int = 32) -> Image.Ima
     return Image.fromarray(arr[:, :-blend_width].astype(np.uint8))
 
 
+def _dispatch_blocks(model, targets, headroom_gib: float = 8.0) -> dict:
+    """Cut ``model`` at block boundaries over the GPU indices in ``targets``."""
+    from accelerate import dispatch_model, infer_auto_device_map
+
+    gib = 2**30
+    size = sum(p.numel() * p.element_size() for p in model.parameters())
+    per_device = size / len(targets) + 2 * gib
+    max_memory = {}
+    for i in targets:
+        free = torch.cuda.mem_get_info(i)[0] - headroom_gib * gib
+        max_memory[i] = int(min(free, per_device))
+    device_map = infer_auto_device_map(
+        model, max_memory=max_memory,
+        no_split_module_classes=model._no_split_modules, dtype=torch.bfloat16,
+    )
+    bad = {k: v for k, v in device_map.items() if not isinstance(v, int)}
+    if bad:
+        raise RuntimeError(f"transformer does not fit on GPUs {targets}: {bad}")
+    dispatch_model(model, device_map=device_map, main_device=targets[0], force_hooks=True)
+    counts = {}
+    for v in device_map.values():
+        counts[v] = counts.get(v, 0) + 1
+    return counts
+
+
+def _spread_over_gpus(pipe, n_gpus: int, cfg_parallel: bool) -> None:
+    """Place the pipeline on ``n_gpus`` devices when one cannot hold it.
+
+    The text encoder and VAE go to cuda:0, which is also the pipeline's
+    execution device (latents, scheduler, VAE encode/decode all follow it).
+    The transformer is cut at block boundaries over cuda:1..n-1 with accelerate
+    hooks that move activations between devices and return the output to the
+    caller's device.
+
+    With ``cfg_parallel`` (needs n_gpus >= 3) the remaining GPUs are split in
+    two halves, each holding a full copy of the transformer, so the
+    conditional and unconditional passes of true CFG run concurrently.
+
+    Must run after the LoRA is loaded: diffusers treats any AlignDevicesHook it
+    finds at LoRA-load time as sequential CPU offload and re-enables it.
+    """
+    import copy
+    from concurrent.futures import ThreadPoolExecutor
+
+    pipe.text_encoder.to("cuda:0")
+    pipe.vae.to("cuda:0")
+    transformer = pipe.transformer
+    size = sum(p.numel() * p.element_size() for p in transformer.parameters()) / 2**30
+    targets = list(range(1, n_gpus))
+    if cfg_parallel:
+        half = len(targets) // 2
+        replica = copy.deepcopy(transformer)
+        counts = _dispatch_blocks(transformer, targets[:half])
+        replica_counts = _dispatch_blocks(replica, targets[half:2 * half])
+        pipe.cfg_transformer = replica
+        pipe._cfg_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="cfg")
+        print(f"[Init] Multi-GPU CFG parallel: text_encoder+vae on cuda:0, transformer "
+              f"{size:.1f} GiB on {sorted(counts)}, replica on {sorted(replica_counts)}")
+    else:
+        counts = _dispatch_blocks(transformer, targets)
+        print(f"[Init] Multi-GPU: text_encoder+vae on cuda:0, transformer "
+              f"{size:.1f} GiB over {sorted(counts)} ({counts} module groups)")
+
+
 def set_reproducibility(enable: bool, global_seed=None, benchmark=None):
     if enable:
         import random
@@ -135,6 +204,7 @@ class HunyuanPanoPipeline:
         vae_tiling: bool = None,
         conv_fold: bool = None,
         cpu_offload: bool = None,
+        gpus: int = None,
     ) -> "HunyuanPanoPipeline":
         """Load model weights (and LoRA) and return a ready-to-use pipeline.
 
@@ -158,7 +228,22 @@ class HunyuanPanoPipeline:
                 complementary to ``conv_fold``, not an alternative: folding
                 fixes speed, tiling bounds the decode's peak memory, which
                 matters because the model occupies most of the carve-out.
+                Off by default when ``gpus > 1``.
+            gpus: Number of visible GPUs to spread the pipeline over. Defaults
+                to ``$HYWORLD_PANO_GPUS`` or 1. With 2 or more, the text
+                encoder and VAE sit on cuda:0 and the transformer is split over
+                the rest, for discrete cards with less than ~60 GB each. With 3
+                or more, a second transformer copy runs the CFG negative pass in
+                parallel (``HYWORLD_PANO_CFG_PARALLEL=0`` turns that off).
         """
+        if gpus is None:
+            gpus = int(os.environ.get("HYWORLD_PANO_GPUS", "1"))
+        if gpus > 1:
+            if _compat.device_type() != "cuda" or torch.cuda.device_count() < gpus:
+                raise RuntimeError(f"gpus={gpus} requested, "
+                                   f"{torch.cuda.device_count()} visible")
+            if cpu_offload:
+                raise ValueError("cpu_offload and gpus > 1 are mutually exclusive")
         print(f"[Init] Loading base model from {pretrained_model_name_or_path} ...")
         pipe = PanoDiffusionPipeline.from_pretrained(
             pretrained_model_name_or_path,
@@ -173,7 +258,9 @@ class HunyuanPanoPipeline:
         # stays opt-in rather than a default.
         if cpu_offload is None:
             cpu_offload = False
-        if cpu_offload:
+        if gpus > 1:
+            pass  # placed after the LoRA, see _spread_over_gpus
+        elif cpu_offload:
             pipe.enable_model_cpu_offload(device=str(_compat.get_device()))
             print("[Init] Model CPU offload enabled (unified-memory pressure)")
         else:
@@ -205,6 +292,11 @@ class HunyuanPanoPipeline:
             # synchronising copy after the denoising loop. Folded tiles are fast
             # convolutions, so the combination costs little and cannot wedge.
             vae_tiling = _compat.is_rocm()
+            # Split over discrete GPUs the decode has its own card (untiled
+            # peak 24.9 GiB on a W7900), and the tiled decode leaves a regular
+            # grid of blue dots in flat sky.
+            if gpus > 1:
+                vae_tiling = False
         if vae_tiling and hasattr(pipe, "vae"):
             from hyworld2.compat.vae_tiling import enable_decode_only_tiling
             if enable_decode_only_tiling(pipe.vae):
@@ -219,6 +311,10 @@ class HunyuanPanoPipeline:
                 torch_dtype=torch_dtype,
             )
             print("[Init] LoRA weights loaded successfully!")
+
+        if gpus > 1:
+            cfg_parallel = gpus >= 3 and os.environ.get("HYWORLD_PANO_CFG_PARALLEL", "1") != "0"
+            _spread_over_gpus(pipe, gpus, cfg_parallel)
 
         return cls(pipe)
 
@@ -361,6 +457,8 @@ def parse_args():
     parser.add_argument("--lora-subfolder", type=str,
                         default=HunyuanPanoPipeline.DEFAULT_LORA_SUBFOLDER,
                         help="Subfolder inside --lora-path that contains the LoRA weights file.")
+    parser.add_argument("--gpus", type=int, default=None,
+                        help="Spread the pipeline over N visible GPUs (default $HYWORLD_PANO_GPUS or 1)")
 
     # ---- main-only ----
     parser.add_argument("--save", type=str, default=None,
@@ -382,6 +480,7 @@ def main(args):
         args.pretrained_model_name_or_path,
         lora_path=args.lora_path if args.lora_path else None,
         lora_subfolder=args.lora_subfolder,
+        gpus=args.gpus,
     )
 
     # Run inference

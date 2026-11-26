@@ -1,0 +1,19 @@
+{
+  "data_loading": 0.0005584629252552986,
+  "inference": 10.256740336306393,
+  "inference_preprocess": 0.3805929673835635,
+  "gpu_mem_peak_per_rank_gb": [
+    16.02678346633911,
+    16.02678346633911
+  ],
+  "gpu_mem_peak_avg_gb": 16.02678346633911,
+  "compute_mask": 8.56620429083705,
+  "save_depth": 0.21675201039761305,
+  "save_normal": 0.36485990323126316,
+  "save_gs_ply": 6.571383439004421,
+  "save_camera": 0.0014348020777106285,
+  "save_points": 4.3499849466606975,
+  "compress_points": 4.273290412500501,
+  "save_total_wall": 8.038850833661854,
+  "case_total": 27.2469768691808
+}

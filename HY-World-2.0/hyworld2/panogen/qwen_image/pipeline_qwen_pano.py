@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# MODIFIED FILE. Changed by Charles Yang in 2026: when a transformer replica is
+# attached (multi-GPU CFG parallel), the unconditional pass runs on it in a worker
+# thread while the conditional pass runs on the main copy. See NOTICE.
 
 from typing import Any, Callable, Dict, List, Optional, Union
 
@@ -269,6 +273,30 @@ class PanoDiffusionPipeline(QwenImageEditPlusPipeline):
 
                 timestep = t.expand(latents.shape[0]).to(latents.dtype)
 
+                def _uncond(model):
+                    # no_grad is thread-local; this may run on the CFG worker thread.
+                    with torch.no_grad(), model.cache_context("uncond"):
+                        out = model(
+                            hidden_states=latent_model_input,
+                            timestep=timestep / 1000,
+                            guidance=guidance,
+                            encoder_hidden_states_mask=negative_prompt_embeds_mask,
+                            encoder_hidden_states=negative_prompt_embeds,
+                            img_shapes=img_shapes,
+                            txt_seq_lens=negative_txt_seq_lens,
+                            attention_kwargs=self.attention_kwargs,
+                            return_dict=False,
+                        )[0]
+                    return out[:, : latents.size(1)]
+
+                # A replica of the transformer on its own GPU (multi-GPU CFG
+                # parallel) runs the unconditional pass alongside the
+                # conditional one instead of after it.
+                cfg_model = getattr(self, "cfg_transformer", None)
+                uncond_future = None
+                if do_true_cfg and cfg_model is not None:
+                    uncond_future = self._cfg_pool.submit(_uncond, cfg_model)
+
                 # ── Conditional forward pass ───────────────────────────
                 with self.transformer.cache_context("cond"):
                     noise_pred = self.transformer(
@@ -288,19 +316,10 @@ class PanoDiffusionPipeline(QwenImageEditPlusPipeline):
 
                 if do_true_cfg:
                     # ── Unconditional forward pass ─────────────────────
-                    with self.transformer.cache_context("uncond"):
-                        neg_noise_pred = self.transformer(
-                            hidden_states=latent_model_input,
-                            timestep=timestep / 1000,
-                            guidance=guidance,
-                            encoder_hidden_states_mask=negative_prompt_embeds_mask,
-                            encoder_hidden_states=negative_prompt_embeds,
-                            img_shapes=img_shapes,
-                            txt_seq_lens=negative_txt_seq_lens,
-                            attention_kwargs=self.attention_kwargs,
-                            return_dict=False,
-                        )[0]
-                    neg_noise_pred = neg_noise_pred[:, : latents.size(1)]
+                    if uncond_future is not None:
+                        neg_noise_pred = uncond_future.result()
+                    else:
+                        neg_noise_pred = _uncond(self.transformer)
 
                     # ── Norm-rescaled true CFG ─────────────────────────
                     # Standard CFG blend: move from unconditional toward

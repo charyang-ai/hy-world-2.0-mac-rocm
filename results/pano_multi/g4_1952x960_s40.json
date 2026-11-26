@@ -1,0 +1,18 @@
+{
+  "gpus": 4,
+  "size": [
+    1952,
+    960
+  ],
+  "steps": 40,
+  "load_s": 58.5,
+  "generate_s": 270.6,
+  "s_per_step": 6.77,
+  "peak_gib": [
+    18.73,
+    40.14,
+    40.14,
+    0.0
+  ],
+  "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g4_1952x960_s40.png"
+}

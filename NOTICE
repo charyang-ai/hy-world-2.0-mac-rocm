@@ -102,3 +102,40 @@ New files inside HY-World-2.0/ (MIT, see LICENSE-WRAPPERS):
                               the engineering record of the port
 
 No model weights, and none of upstream's binary assets, are redistributed.
+
+================================================================================
+
+Changes in charyang-ai/hy-world-2.0-mac-rocm
+--------------------------------------------
+This repository is Vladimir Talyzin's hy-world-2.0-mac-rocm at commit
+a2f11ac ("MPS support") with the changes below, made by Charles Yang in 2026 to
+run the port on AMD Radeon Pro W7900 GPUs (gfx1100, 48 GB) and to split the
+panorama pipeline over several of them. It is not affiliated with, endorsed by
+or sponsored by Tencent or by Vladimir Talyzin. The provider of these changes is
+Charles Yang.
+
+Modified upstream files (TENCENT HY-WORLD 2.0 COMMUNITY LICENSE AGREEMENT; each
+file also carries a notice at its top):
+
+  HY-World-2.0/hyworld2/panogen/pipeline_with_qwen_image.py
+      gpus= / --gpus / $HYWORLD_PANO_GPUS: with 2+ GPUs the text encoder and
+      VAE sit on cuda:0 and the transformer is cut at block boundaries over the
+      other cards with accelerate hooks; with 3+ GPUs a second copy of the
+      transformer runs the CFG negative pass ($HYWORLD_PANO_CFG_PARALLEL=0
+      turns it off); VAE decode tiling is off by default when split.
+  HY-World-2.0/hyworld2/panogen/qwen_image/pipeline_qwen_pano.py
+      when that transformer copy is attached, the unconditional pass runs on it
+      in a worker thread while the conditional pass runs on the main copy.
+
+Moved: README.md (Vladimir Talyzin's, MIT under LICENSE-WRAPPERS) is kept
+unchanged as UPSTREAM_README.md; README.md is now the W7900 report.
+
+New files:
+
+  radeon/      install, smoke-test and benchmark scripts for the W7900 host
+               (MIT, see radeon/LICENSE)
+  results/     logs, timings and images from the W7900 runs; the panorama
+               images and reconstruction outputs are Output of Tencent
+               HY-World 2.0 and fall under its licence, including the
+               Territory clause
+  README.md    this port's report

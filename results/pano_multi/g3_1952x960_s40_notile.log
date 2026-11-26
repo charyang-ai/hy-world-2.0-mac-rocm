@@ -1,0 +1,19 @@
+[Init] Loading base model from /opt/hy-world-7900/hy-world-2.0-mac-rocm/weights/Qwen-Image-Edit-2509 ...
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  17%|█▋        | 1/6 [00:00<00:00,  7.34it/s]Loading pipeline components...:  33%|███▎      | 2/6 [00:00<00:01,  2.55it/s]`torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 112.86it/s]
+Loading pipeline components...:  83%|████████▎ | 5/6 [00:00<00:00,  6.14it/s]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 58.00it/s]
+Loading pipeline components...: 100%|██████████| 6/6 [00:01<00:00,  6.10it/s]Loading pipeline components...: 100%|██████████| 6/6 [00:01<00:00,  5.50it/s]
+[Init] Base model loaded successfully!
+[Init] Folded 59 causal Conv3d layers to Conv2d (MIOpen shape cliff)
+[Init] Loading LoRA weights from /opt/hy-world-7900/hy-world-2.0-mac-rocm/weights (subfolder=HY-Pano-2.0) ...
+[Init] LoRA weights loaded successfully!
+[Init] Multi-GPU CFG parallel: text_encoder+vae on cuda:0, transformer 38.8 GiB on [1], replica on [2]
+Start generating panorama image...
+  Input image:      /opt/hy-world-7900/hy-world-2.0-mac-rocm/HY-World-2.0/examples/worldrecon/realistic/Landmark/frame_0000.png
+  Infer steps:      40
+  Seed:             42
+guidance_scale is passed as 1.0, but ignored since the model is not guidance-distilled.
+  0%|          | 0/40 [00:00<?, ?it/s]  2%|▎         | 1/40 [00:10<06:36, 10.17s/it]  5%|▌         | 2/40 [00:16<05:01,  7.92s/it]  8%|▊         | 3/40 [00:22<04:28,  7.25s/it] 10%|█         | 4/40 [00:29<04:08,  6.91s/it] 12%|█▎        | 5/40 [00:35<03:54,  6.71s/it] 15%|█▌        | 6/40 [00:42<03:43,  6.58s/it] 18%|█▊        | 7/40 [00:48<03:33,  6.48s/it] 20%|██        | 8/40 [00:54<03:24,  6.41s/it] 22%|██▎       | 9/40 [01:00<03:16,  6.35s/it] 25%|██▌       | 10/40 [01:07<03:09,  6.32s/it] 28%|██▊       | 11/40 [01:13<03:02,  6.30s/it] 30%|███       | 12/40 [01:19<02:55,  6.27s/it] 32%|███▎      | 13/40 [01:25<02:48,  6.26s/it] 35%|███▌      | 14/40 [01:31<02:42,  6.24s/it] 38%|███▊      | 15/40 [01:38<02:35,  6.24s/it] 40%|████      | 16/40 [01:44<02:29,  6.23s/it] 42%|████▎     | 17/40 [01:50<02:23,  6.23s/it] 45%|████▌     | 18/40 [01:58<02:25,  6.63s/it] 48%|████▊     | 19/40 [02:05<02:25,  6.92s/it] 50%|█████     | 20/40 [02:12<02:16,  6.81s/it] 52%|█████▎    | 21/40 [02:18<02:07,  6.70s/it] 55%|█████▌    | 22/40 [02:25<01:59,  6.62s/it] 57%|█████▊    | 23/40 [02:31<01:51,  6.56s/it] 60%|██████    | 24/40 [02:38<01:44,  6.52s/it] 62%|██████▎   | 25/40 [02:44<01:37,  6.49s/it] 65%|██████▌   | 26/40 [02:52<01:38,  7.02s/it] 68%|██████▊   | 27/40 [02:59<01:31,  7.03s/it] 70%|███████   | 28/40 [03:06<01:22,  6.85s/it] 72%|███████▎  | 29/40 [03:12<01:14,  6.80s/it] 75%|███████▌  | 30/40 [03:20<01:09,  6.99s/it] 78%|███████▊  | 31/40 [03:27<01:03,  7.00s/it] 80%|████████  | 32/40 [03:35<00:59,  7.48s/it] 82%|████████▎ | 33/40 [03:42<00:50,  7.22s/it] 85%|████████▌ | 34/40 [03:49<00:42,  7.01s/it] 88%|████████▊ | 35/40 [03:55<00:34,  6.92s/it] 90%|█████████ | 36/40 [04:02<00:27,  6.83s/it] 92%|█████████▎| 37/40 [04:09<00:20,  6.77s/it] 95%|█████████▌| 38/40 [04:15<00:13,  6.81s/it] 98%|█████████▊| 39/40 [04:22<00:06,  6.68s/it]100%|██████████| 40/40 [04:29<00:00,  6.82s/it]100%|██████████| 40/40 [04:29<00:00,  6.74s/it]
+REPORT {"gpus": 3, "size": [1952, 960], "steps": 40, "vae_tiling": false, "load_s": 56.1, "generate_s": 274.5, "s_per_step": 6.86, "peak_gib": [24.85, 40.14, 40.14], "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g3_1952x960_s40_notile.png"}

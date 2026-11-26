@@ -1,0 +1,6 @@
+input /opt/hy-world-7900/hy-world-2.0-mac-rocm/HY-World-2.0/examples/worldrecon/realistic/Landmark/frame_0000.png
+g2_1024x512_s20 rc=0 REPORT {"gpus": 2, "size": [1024, 512], "steps": 20, "load_s": 36.4, "generate_s": 132.0, "s_per_step": 6.6, "peak_gib": [18.73, 39.57], "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g2_1024x512_s20.png"}
+g2_1952x960_s40 rc=0 REPORT {"gpus": 2, "size": [1952, 960], "steps": 40, "load_s": 39.3, "generate_s": 526.1, "s_per_step": 13.15, "peak_gib": [18.73, 40.14], "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g2_1952x960_s40.png"}
+g4_1952x960_s40 rc=0 REPORT {"gpus": 4, "size": [1952, 960], "steps": 40, "load_s": 58.5, "generate_s": 270.6, "s_per_step": 6.77, "peak_gib": [18.73, 40.14, 40.14, 0.0], "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g4_1952x960_s40.png"}
+PANO_DONE
+g3_1952x960_s40_notile rc=0 REPORT {"gpus": 3, "size": [1952, 960], "steps": 40, "vae_tiling": false, "load_s": 56.1, "generate_s": 274.5, "s_per_step": 6.86, "peak_gib": [24.85, 40.14, 40.14], "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g3_1952x960_s40_notile.png"}

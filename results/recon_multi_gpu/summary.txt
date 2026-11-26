@@ -1,0 +1,7 @@
+n=1 tag=cold rc=0 wall=52.057693128s
+n=2 tag=cold rc=0 wall=70.778175879s
+n=4 tag=cold rc=0 wall=64.610855884s
+n=1 tag=warm rc=0 wall=46.904984092s
+n=2 tag=warm rc=0 wall=58.142282644s
+n=4 tag=warm rc=0 wall=60.841487646s
+MULTI_DONE

@@ -1,0 +1,18 @@
+{
+  "gpus": 3,
+  "size": [
+    1952,
+    960
+  ],
+  "steps": 40,
+  "vae_tiling": false,
+  "load_s": 56.1,
+  "generate_s": 274.5,
+  "s_per_step": 6.86,
+  "peak_gib": [
+    24.85,
+    40.14,
+    40.14
+  ],
+  "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g3_1952x960_s40_notile.png"
+}

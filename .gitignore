@@ -85,3 +85,6 @@ desktop.ini
 
 # Claude Code session tooling (the web UI launch profile).
 .claude/
+
+# W7900 run records
+!results/**/*.log

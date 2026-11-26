@@ -1,0 +1,31 @@
+project   /opt/hy-world-7900/hy-world-2.0-mac-rocm
+weights   /opt/hy-world-7900/hy-world-2.0-mac-rocm/weights
+python    3.12.3
+
+[ OK ]  device                 AMD Radeon Graphics (gfx1100), 48.0 GiB, ROCm 7.2.53211, torch 2.14.1+rocm7.2
+[ OK ]  attention              torch-sdpa
+[ OK ]  dtype                  bfloat16
+[ OK ]  AOTriton SDPA          enabled
+[ OK ]  MIOpen cache           /root/.cache/miopen
+[ OK ]  gpu arithmetic         matmul mean 1024.0, expected 1024
+
+[ OK ]  WorldMirror 2.0        4.7 GB
+[WARN]  HY-Pano 2.0 LoRA       missing -- panorama tab unavailable
+[WARN]  Qwen-Image-Edit base   missing -- panorama tab unavailable
+[ OK ]  bundled examples       present
+[ OK ]  sky segmentation       present
+
+[WARN]  gsplat                 not built (ModuleNotFoundError) -- reconstruction works, no fly-through video
+[ OK ]  gradio                 web UI
+[ OK ]  trimesh                GLB/OBJ export
+[ OK ]  plyfile                PLY reading
+[ OK ]  diffusers              panorama
+[ OK ]  peft                   panorama LoRA
+[ OK ]  onnxruntime            sky mask
+[ OK ]  psutil                 status line
+
+[ OK ]  gpu memory             47.7 / 48.0 GiB free
+[ OK ]  host RAM               504 GB installed
+
+Reconstruction is usable. Panorama generation needs the HY-Pano weights.
+DOCTOR_EXIT:0

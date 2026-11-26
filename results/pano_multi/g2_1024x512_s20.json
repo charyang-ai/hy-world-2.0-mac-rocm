@@ -1,0 +1,16 @@
+{
+  "gpus": 2,
+  "size": [
+    1024,
+    512
+  ],
+  "steps": 20,
+  "load_s": 36.4,
+  "generate_s": 132.0,
+  "s_per_step": 6.6,
+  "peak_gib": [
+    18.73,
+    39.57
+  ],
+  "out": "/opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/pano_multi/g2_1024x512_s20.png"
+}

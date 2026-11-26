@@ -1,0 +1,51 @@
+{
+  "gpu": "HIP_VISIBLE_DEVICES=3 gfx1100 W7900",
+  "scene": "examples/worldrecon/realistic/Desk",
+  "target_size": 518,
+  "dtype": "bf16",
+  "miopen_find_mode": "FAST",
+  "n_files": 10,
+  "files": [
+    {
+      "path": "camera_params.json",
+      "bytes": 1793
+    },
+    {
+      "path": "depth/depth_0000.npy",
+      "bytes": 812352
+    },
+    {
+      "path": "depth/depth_0000.png",
+      "bytes": 23468
+    },
+    {
+      "path": "depth/depth_0001.npy",
+      "bytes": 812352
+    },
+    {
+      "path": "depth/depth_0001.png",
+      "bytes": 20155
+    },
+    {
+      "path": "gaussians.ply",
+      "bytes": 22306864
+    },
+    {
+      "path": "normal/normal_0000.png",
+      "bytes": 141675
+    },
+    {
+      "path": "normal/normal_0001.png",
+      "bytes": 144106
+    },
+    {
+      "path": "pipeline_timing.json",
+      "bytes": 474
+    },
+    {
+      "path": "points.ply",
+      "bytes": 4961220
+    }
+  ],
+  "log_tail": "[Pipeline] Single-GPU mode\n[Init] Found local model at /opt/hy-world-7900/hy-world-2.0-mac-rocm/weights/HY-WorldMirror-2.0\n[WorldMirror] model_size: large, embed_dim: 1024, depth: 24, num_heads: 16, mlp_ratio: 4.0, gs_dim: 256, num_register_tokens: 4\n[INFO] Using normalized RoPE!\n  Loaded 1545/1593 keys from /opt/hy-world-7900/hy-world-2.0-mac-rocm/weights/HY-WorldMirror-2.0\n[Init] Model ready in 11.3s\n[Memory] allocated=2.35GB\n[Input] Loaded 2 images from: examples/worldrecon/realistic/Desk\n[Inference] 2 images, shape=torch.Size([1, 2, 3, 392, 518]), sp_size=1\n[Inference] Done in 4.05s\n[Mask] Filter: pts kept 383335/406112, gs kept 383251/406112\n[Save] Voxel prune: 383251 -> 334365 gaussians\n\n========================================================================\n  TIMING REPORT\n========================================================================\n  [Serial Stages]\n    Data loading                                0.000s\n    Inference preprocess                        0.030s\n    Model inference                             4.047s\n    Compute filter mask                         1.281s\n  [Save Stage | Parallel]\n    Save wall-clock                             1.871s\n      - Depth                                     0.016s\n      - Normal                                    0.044s\n      - Gaussians                                 0.697s\n      - Camera                                    0.000s\n      - Points                                    0.284s\n  [Total]\n    Case total                                  7.238s\n========================================================================\n\n\n============================================================\n[Pipeline] Results saved to: /opt/hy-world-7900/hy-world-2.0-mac-rocm/outputs/smoke_desk\n============================================================\n\nRECON_EXIT:0\n"
+}
